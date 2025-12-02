@@ -1,0 +1,7 @@
+[
+  {"id": 1, "name": "Роза", "latin_name": "Rosa", "is_red_book_flower": false, "price": 10},
+  {"id": 2, "name": "Орхидея", "latin_name": "Orchidaceae", "is_red_book_flower": true, "price": 25},
+  {"id": 3, "name": "Лилия", "latin_name": "Lilium", "is_red_book_flower": false, "price": 15},
+  {"id": 4, "name": "Подснежник", "latin_name": "Galanthus", "is_red_book_flower": true, "price": 30},
+  {"id": 5, "name": "Тюльпан", "latin_name": "Tulipa", "is_red_book_flower": false, "price": 12}
+]
