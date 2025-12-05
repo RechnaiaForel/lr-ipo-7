@@ -1,97 +1,113 @@
-#Король Вариант 2
+# Король Вариант 2
 import json
-import os
 
-print("start code ...")
-
-# Имя файла
 filename = "flowers.json"
 
-# Загружаем данные
-if os.path.exists(filename):
-    with open("flowers.json", "r", encoding="utf-8") as f:
-        records = json.load(f)
+# Загрузка данных из файла
+def load_records():
+    try:
+        with open(r"C:\Users\Dmitry\Desktop\lr.ipo\lr-ipo-7\task_3\flowers.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return []
 
-else:
-    records = []
+# Сохранение данных в файл
+def save_records(records):
+    with open(r"C:\Users\Dmitry\Desktop\lr.ipo\lr-ipo-7\task_3\flowers.json", "w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False, indent=2)
 
-operations_count = 0
+# Показать все записи
+def show_all(records):
+    if not records:
+        print("Записей нет")
+        return
+    for i, rec in enumerate(records, 1):
+        print(f"{i}. id={rec['id']}, {rec['name']}, {rec['latin_name']}, цена={rec['price']}")
 
-while True:
-    print("\nМеню:")
-    print("1. Вывести все записи")
-    print("2. Вывести запись по полю (id)")
-    print("3. Добавить запись")
-    print("4. Удалить запись по полю (id)")
-    print("5. Выйти из программы")
+# Поиск по id
+def search(records):
+    id_search = input("Введите id: ")
+    for rec in records:
+        if str(rec["id"]) == id_search:
+            print(f"Найдено: {rec}")
+            return
+    print("Не найдено")
 
-    choice = input("Выберите пункт меню: ").strip()
-
-    if choice == "1":
-        print("\n============== Все записи ==============")
-        for idx, rec in enumerate(records, start=1):
-            print(f"{idx}. id: {rec['id']}, Название: {rec['name']}, "
-                  f"Латинское: {rec['latin_name']}, "
-                  f"Краснокнижный: {rec['is_red_book_flower']}, "
-                  f"Цена: {rec['price']}")
-        operations_count += 1
-
-    elif choice == "2":
-        search_id = input("Введите id: ").strip()
-        found = False
-        for idx, rec in enumerate(records, start=1):
-            if str(rec["id"]) == search_id:
-                print("\n============== Найдено ==============")
-                print(f"Позиция: {idx}, Запись: {rec}")
-                found = True
-                operations_count += 1
-                break
-        if not found:
-            print("\n============== Не найдено ==============")
-
-    elif choice == "3":
-        try:
-            new_id = int(input("Введите id: "))
-            new_name = input("Введите название цветка: ")
-            new_latin = input("Введите латинское название: ")
-            new_red_book = input("Краснокнижный? (True/False): ").strip().lower() == "true"
-            new_price = float(input("Введите цену: "))
-
-            records.append({
-                "id": new_id,
-                "name": new_name,
-                "latin_name": new_latin,
-                "is_red_book_flower": new_red_book,
-                "price": new_price
-            })
-
-            with open(filename, "w", encoding="utf-8") as f:
-                json.dump(records, f, ensure_ascii=False, indent=2)
-
-            print("\nЗапись добавлена!")
-            operations_count += 1
-        except ValueError:
-            print("Ошибка ввода данных!")
-
-    elif choice == "4":
-        del_id = input("Введите id для удаления: ").strip()
-        found = False
+# Добавить запись
+def add(records):
+    try:
+        new_id = int(input("id: "))
+        new_name = input("Название: ")
+        new_latin = input("Латинское название: ")
+        new_price = float(input("Цена: "))
+        
+        # Проверка: id уже существует?
         for rec in records:
-            if str(rec["id"]) == del_id:
-                records.remove(rec)
-                with open(filename, "w", encoding="utf-8") as f:
-                    json.dump(records, f, ensure_ascii=False, indent=2)
-                print("\nЗапись удалена!")
-                found = True
-                operations_count += 1
-                break
-        if not found:
-            print("\n============== Не найдено ==============")
+            if rec["id"] == new_id:
+                print("Ошибка: такой id уже есть!")
+                return False
+        
+        # Проверка: названия не пустые?
+        if not new_name or not new_latin:
+            print("Ошибка: названия не могут быть пустыми!")
+            return False
+        
+        records.append({
+            "id": new_id,
+            "name": new_name,
+            "latin_name": new_latin,
+            "is_red_book_flower": False,
+            "price": new_price
+        })
+        print("Добавлено")
+        return True
+    except ValueError:
+        print("Ошибка ввода")
+        return False
 
-    elif choice == "5":
-        print(f"\nКоличество выполненных операций: {operations_count}")
-        print("end code ...")
-        break
+# Удалить запись
+def delete(records):
+    id_del = input("Введите id для удаления: ")
+    for i, rec in enumerate(records):
+        if str(rec["id"]) == id_del:
+            records.pop(i)
+            print("Удалено")
+            return True
+    print("Не найдено")
+    return False
 
-    else:
-        print("Неверный пункт меню, попробуйте снова.")
+# Главная программа
+def main():
+    records = load_records()
+    count = 0
+    
+    while True:
+        print("\nМеню:")
+        print("1. Все записи")
+        print("2. Поиск")
+        print("3. Добавить")
+        print("4. Удалить")
+        print("5. Выход")
+        
+        choice = input("Выбор: ")
+        
+        if choice == "1":
+            show_all(records)
+        elif choice == "2":
+            search(records)
+        elif choice == "3":
+            if add(records):
+                save_records(records)
+                count += 1
+        elif choice == "4":
+            if delete(records):
+                save_records(records)
+                count += 1
+        elif choice == "5":
+            print(f"Операций: {count}")
+            break
+        else:
+            print("Неверный выбор")
+
+if __name__ == "__main__":
+    main()
